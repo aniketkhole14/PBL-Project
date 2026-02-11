@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINTRACK</title>
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons: Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Charts: Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Defer App Logic to ensure DOM is ready -->
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="logo">FINTRACK</div>
+            </div>
+            <div class="nav-center">
+                <div class="month-selector">
+                    <button id="prev-month" class="icon-btn" aria-label="Previous Month"><i
+                            class="ph ph-caret-left"></i></button>
+                    <span id="current-month-display">Loading...</span>
+                    <button id="next-month" class="icon-btn" aria-label="Next Month"><i
+                            class="ph ph-caret-right"></i></button>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="ph ph-user"></i>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+
+                    <!-- Budget Overview (Hero) -->
+                    <section class="budget-hero-card">
+                        <div class="card-header">
+                            <h2>Monthly Budget</h2>
+                            <button id="edit-budget-btn" class="icon-btn-small" aria-label="Edit Budget"><i
+                                    class="ph ph-pencil-simple"></i></button>
+                        </div>
+
+                        <div class="budget-display">
+                            <div class="budget-stat hero-stat">
+                                <span class="label">Remaining</span>
+                                <div class="value-group">
+                                    <span class="currency">₹</span>
+                                    <span class="amount" id="budget-remaining">--</span>
+                                </div>
+                            </div>
+
+                            <div class="budget-visual">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="budget-progress-bar" style="width: 0%"></div>
+                                </div>
+                                <div class="budget-meta">
+                                    <span class="meta-item">Spent: <strong id="budget-spent">₹0</strong></span>
+                                    <span class="meta-item">Total: <strong id="budget-total">₹0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Analytics Section -->
+                    <section class="analytics-card">
+                        <h3>Spending by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Recent Expenses & Trend -->
+                <div class="secondary-grid">
+
+                    <!-- Expense List -->
+                    <section class="expenses-card">
+                        <div class="card-header">
+                            <h3>Recent Transactions</h3>
+                            <button id="view-history-btn" class="icon-btn-small" aria-label="View All History"
+                                style="margin-left: auto; margin-right: 10px;">
+                                <i class="ph ph-clock-counter-clockwise"></i>
+                            </button>
+                            <button id="add-expense-btn" class="btn-primary">
+                                <i class="ph ph-plus"></i> Add Expense
+                            </button>
+                        </div>
+                        <div class="expenses-list" id="expense-list-container">
+                            <!-- JS will inject items here -->
+                            <div class="empty-state">
+                                <i class="ph ph-receipt"></i>
+                                <p>Loading expenses...</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="expense-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <header class="modal-header">
+                <h3>Add Expense</h3>
+                <button id="close-modal" class="icon-btn" aria-label="Close Modal"><i class="ph ph-x"></i></button>
+            </header>
+            <form id="expense-form">
+                <div class="form-group amount-group">
+                    <label for="amount">Amount</label>
+                    <div class="input-wrapper currency-input">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="amount" step="1" placeholder="0" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="" disabled selected>Select Category</option>
+                        <option value="Food">Food & Dining</option>
+                        <option value="Transport">Transportation</option>
+                        <option value="Housing">Housing</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Health">Health & Wellness</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Note (Optional)</label>
+                    <input type="text" id="note" placeholder="What was this for?">
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Save Expense</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Budget Modal -->
+    <div id="budget-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <header class="modal-header">
+                <h3>Set Monthly Budget</h3>
+                <button id="close-budget-modal" class="icon-btn" aria-label="Close Modal"><i
+                        class="ph ph-x"></i></button>
+            </header>
+            <form id="budget-form">
+                <div class="form-group amount-group">
+                    <label for="budget-input">Monthly Limit</label>
+                    <div class="input-wrapper currency-input">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="budget-input" step="100" placeholder="25000" required>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: var(--space-m);">
+                    This will update your budget goal for the current month.
+                </p>
+                <button type="submit" class="btn-primary full-width">Update Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal-overlay hidden">
+        <div class="modal history-modal-content">
+            <header class="modal-header">
+                <h3>Transaction History</h3>
+                <button id="close-history-modal" class="icon-btn" aria-label="Close History"><i
+                        class="ph ph-x"></i></button>
+            </header>
+            <div class="history-list" id="history-list-container">
+                <!-- JS will inject months and items here -->
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
